@@ -2,57 +2,48 @@ import type { Project } from "../types";
 
 export const projects: Project[] = [
   {
-    name: "AI-Driven Stock Market Simulation Platform",
-    technologies: ["C#", "SQL", "React.js", "Python", "LLMs"],
+    name: "Real Life Overall",
+    technologies: ["TypeScript", "React", "Expo", "Hono", "Cloudflare Workers", "Drizzle", "PostgreSQL", "LLMs"],
     description:
-      "Full-stack platform simulating stock and crypto trading with historical and live market data, letting users execute virtual trades risk-free. Integrated an AI assistant powered by open-source LLMs to summarize market conditions, explain trading concepts, and suggest simulated trades, backed by a data ingestion pipeline that feeds market data into the LLM workflow.",
+      "A 2K-style overall rating for your real life, on the web and in an iOS app. You log your day, and an LLM adjusts each attribute with a reason and evidence. Every change is stored in a ledger, so the app can explain why a rating moved, and code validates and caps what the model can change.",
+    github_link: "https://github.com/psc3245/Real-Life-Overall",
+    deployment_link: "https://getovr.dev",
+    status: "Live",
+  },
+  {
+    name: "Prediction Market Matcher",
+    technologies: ["Python", "spaCy", "Ollama", "pytest"],
+    description:
+      "Finds markets on Kalshi and Polymarket that resolve to the same real-world event. Rule-based checks on deadlines, entities, and thresholds narrow the candidates, then a local LLM compares titles and full resolution rules. It asks twice with the order swapped, because a wrong pair is far worse than a missed one.",
+    github_link: "https://github.com/psc3245/Prediction-Market-Arbitrage-Engine",
+    deployment_link: "",
+    status: "In Progress",
+  },
+  {
+    name: "KittyCatQuant: AI Stock Trading Simulator",
+    technologies: ["C#", "ASP.NET Core", "EF Core", "SignalR", "PostgreSQL", "React", "LLMs"],
+    description:
+      "Senior project: a full-stack trading simulator with portfolios, watchlists, price data, and financial news. Its AI assistant chats over SignalR and calls tools to look up stocks, estimate trades, and execute them in the user's simulated portfolio.",
     github_link: "https://github.com/psc3245/Senior-Project",
     deployment_link: "",
     status: "Completed",
   },
   {
-    name: "Real Life Overall",
-    technologies: ["TypeScript", "React", "Expo", "Hono", "Cloudflare Workers", "Drizzle", "PostgreSQL"],
+    name: "Habit Tracker",
+    technologies: ["JavaScript", "React", "Node.js", "Express", "PostgreSQL", "Zod"],
     description:
-      "A cross-platform app that uses an LLM to adjust a 2K-style overall rating for real life. It includes web and iOS apps, a Cloudflare Workers API, shared rating logic, and a Postgres data layer.",
-    github_link: "https://github.com/psc3245/Real-Life-Overall",
-    deployment_link: "",
-    status: "Project",
-  },
-  {
-    name: "Card Game",
-    technologies: ["C++"],
-    description:
-      "A C++ card game project with custom cards, menus, and scenes. Its README notes that the project is under development.",
-    github_link: "https://github.com/psc3245/Card-Game",
-    deployment_link: "",
-    status: "Under Development",
-  },
-  {
-    name: "Habit Tracker WebApp",
-    technologies: ["React.js", "Express", "Node.js"],
-    description:
-      "Full-stack habit-tracking platform built with a modular Controller-Service-Repository architecture. Features a custom RESTful API for CRUD operations on user habits and a unified data schema tracking streaks, consistency, and completion history.",
+      "A notebook-themed habit tracker with several habit types, custom recurrence, a calendar, and stats. The React frontend talks to a separate Express and PostgreSQL REST API (Habit-Tracker-Backend on GitHub), layered into routes, controllers, services, and repositories.",
     github_link: "https://github.com/psc3245/Habit-Tracker",
-    deployment_link: "",
+    deployment_link: "https://habit-tracker-psc3245.vercel.app",
     status: "Completed",
   },
   {
-    name: "Habit Tracker Backend",
-    technologies: ["JavaScript", "Node.js", "Express", "PostgreSQL"],
+    name: "Card Game",
+    technologies: ["C++", "SFML"],
     description:
-      "A Node.js and Express REST API backed by PostgreSQL, organized into routes, controllers, services, and repositories.",
-    github_link: "https://github.com/psc3245/Habit-Tracker-Backend",
+      "A desktop version of the card game Ride the Bus, written in C++17 with SFML. It has a main menu with player selection and a scene system for switching between screens.",
+    github_link: "https://github.com/psc3245/Card-Game",
     deployment_link: "",
-    status: "Project",
-  },
-  {
-    name: "Portfolio Website",
-    technologies: ["React", "TypeScript", "Vite", "CSS Modules"],
-    description:
-      "Personal portfolio built with React and TypeScript, featuring project details, experience, skills, and live public GitHub repository activity.",
-    github_link: "https://github.com/psc3245/Portfolio_Website",
-    deployment_link: "",
-    status: "Portfolio",
+    status: "Under Development",
   },
 ];

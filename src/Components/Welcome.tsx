@@ -41,20 +41,22 @@ function Welcome() {
             <p className={styles.role}>Software Engineer</p>
             <span className={styles.statusPill}>
               <span className={styles.statusDot} />
-              Open to full-time opportunities
+              Junior Software Engineer at Metrc
             </span>
             <p>
-              I'm a Computer Science graduate of Iowa State University (May
-              2026) with a minor in Cybersecurity. Most
-              recently, I interned on the IT Application Development team at
-              Magnetar Capital, where I shipped a NuGet library used across
+              I'm a Junior Software Engineer on AI-Driven Engineering at Metrc,
+              where I work on backend services and databases in C#, .NET, and
+              SQL Server. I graduated from Iowa State University in May 2026
+              with a degree in Computer Science and a minor in Cybersecurity.
+              Before Metrc, I interned on the IT Application Development team
+              at Magnetar Capital, where I shipped a NuGet library used across
               260+ internal repositories and worked on the firm's .NET
-              back-office reporting tools. Outside of coursework, I build
-              full-stack projects for fun, from an AI-assisted stock market
-              simulator to a habit-tracking app, usually reaching for C#,
-              Python, or the JavaScript ecosystem. I'm drawn to backend
-              engineering, distributed systems, and applied AI, and I like
-              software that stays reliable under real-world load.
+              back-office reporting tools. Outside of work, I build full-stack
+              and AI projects for fun, from an app that gives your real life a
+              2K-style overall rating to a matcher that finds the same bet
+              across prediction markets. I'm drawn to backend engineering,
+              distributed systems, and applied AI, and I like software that
+              stays reliable under real-world load.
             </p>
           </div>
         </div>
