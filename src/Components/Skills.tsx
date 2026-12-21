@@ -3,7 +3,7 @@ import styles from "../Style/Skills.module.css";
 const skillCategories = [
   {
     title: "Languages",
-    skills: ["C#", "Java", "Python", "SQL/MySQL", "C/C++", "JavaScript", "HTML/CSS"],
+    skills: ["C#", "Java", "Python", "SQL", "C/C++", "JavaScript", "TypeScript", "HTML/CSS"],
   },
   {
     title: "Frameworks",
@@ -11,7 +11,7 @@ const skillCategories = [
   },
   {
     title: "Tools",
-    skills: ["CI/CD", "NuGet", "Docker", "Git/GitHub", "Visual Studio"],
+    skills: ["SQL Server", "PostgreSQL", "MySQL", "CI/CD", "NuGet", "Docker", "Git/GitHub", "Visual Studio"],
   },
 ];
 

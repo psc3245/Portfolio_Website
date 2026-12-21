@@ -38,9 +38,11 @@ paths and schedule, or to change either later. If an SSH key depends on a
 running SSH agent, make sure that agent is available to the scheduled process
 as well as the interactive setup shell.
 
-The updater stops without merging if a repository has uncommitted changes,
-validation fails, required checks fail or time out, or no required checks are
-configured. Check the `sync.log` file in the printed configuration directory
+Project repositories are read from the latest commit on their GitHub default
+branch, so local branches and uncommitted changes in those checkouts are
+ignored and left alone. The updater stops without merging if the portfolio
+checkout has uncommitted changes, validation fails, required checks fail or
+time out, or no required checks are configured. Check the `sync.log` file in the printed configuration directory
 for scheduled-run output. It does not overwrite local work or push source
 repository changes.
 

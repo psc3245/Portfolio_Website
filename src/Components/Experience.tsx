@@ -2,6 +2,18 @@ import styles from "../Style/Experience.module.css";
 
 const experiences = [
   {
+    role: "Junior Software Engineer, AI-Driven Engineering",
+    organization: "Metrc · Remote",
+    start_date: "Sep 2026",
+    end_date: "Present",
+    bullets: [
+      "Build and extend backend APIs and services in C# and .NET.",
+      "Work on the SQL Server databases behind those services.",
+      "Diagnose and fix bugs in live production systems.",
+    ],
+    technologies: ["C#", ".NET", "SQL Server"],
+  },
+  {
     role: "IT Application Development Intern",
     organization: "Magnetar Capital LLC · Evanston, IL",
     start_date: "May 2025",

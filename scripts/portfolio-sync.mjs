@@ -68,6 +68,8 @@ function run(command, args, options = {}) {
     let stdout = "";
     let stderr = "";
 
+    child.stdout?.setEncoding("utf8");
+    child.stderr?.setEncoding("utf8");
     if (child.stdout) child.stdout.on("data", (chunk) => (stdout += chunk));
     if (child.stderr) child.stderr.on("data", (chunk) => (stderr += chunk));
     child.stdin.end(options.input);
@@ -224,10 +226,6 @@ async function setup() {
       throw new Error(`${repoPath} must have an SSH or HTTPS origin remote hosted on github.com.`);
     }
     hasHttpsRemote ||= /^https:\/\//i.test(remote.stdout);
-    const status = await run(gitPath, ["status", "--porcelain"], { cwd: repoPath });
-    if (status.stdout) {
-      throw new Error(`Commit or stash local changes before adding this repository: ${repoPath}`);
-    }
     repositoryPaths.push(repoPath);
   }
 
@@ -323,21 +321,21 @@ async function installSchedule(config) {
   });
 }
 
-async function updateSourceRepositories(config) {
+async function fetchSourceRepositories(config) {
   const sources = [];
   for (const repoPath of config.repositories) {
-    const status = await run(config.gitPath, ["status", "--porcelain"], {
+    // Read the remote's default branch so the checkout's branch and local
+    // changes don't matter, and nothing in the working tree is touched.
+    await run(config.gitPath, ["fetch", "--quiet", "origin", "HEAD"], { cwd: repoPath });
+    const commit = await run(config.gitPath, ["rev-parse", "FETCH_HEAD"], {
       cwd: repoPath,
     });
-    if (status.stdout) {
-      throw new Error(`Repository has uncommitted changes; refusing to pull: ${repoPath}`);
-    }
-    await run(config.gitPath, ["pull", "--ff-only"], { cwd: repoPath });
     const remote = await run(config.gitPath, ["remote", "get-url", "origin"], {
       cwd: repoPath,
     });
     sources.push({
       path: repoPath,
+      commit: commit.stdout,
       githubUrl: githubWebUrl(remote.stdout),
     });
   }
@@ -366,7 +364,7 @@ function isContextFile(name, depth) {
   return allowedManifestNames.has(normalized) || normalized.endsWith(".csproj");
 }
 
-async function collectRepositoryContext(source) {
+async function collectRepositoryContext(config, source) {
   const files = [];
   let totalBytes = 0;
   const excludedDirectories = new Set([
@@ -380,34 +378,44 @@ async function collectRepositoryContext(source) {
     ".venv",
   ]);
 
-  async function visit(directory, depth) {
-    if (depth > 2 || totalBytes >= 50_000 || files.length >= 30) return;
-    const entries = await fs.readdir(directory, { withFileTypes: true });
-    for (const entry of entries) {
-      if (totalBytes >= 50_000 || files.length >= 30) break;
-      const fullPath = path.join(directory, entry.name);
-      if (entry.isDirectory()) {
-        if (!entry.name.startsWith(".") && !excludedDirectories.has(entry.name.toLowerCase())) {
-          await visit(fullPath, depth + 1);
-        }
-      } else if (entry.isFile() && isContextFile(entry.name, depth)) {
-        const stat = await fs.stat(fullPath);
-        if (stat.size > 20_000) continue;
-        const content = redactSensitiveText(await fs.readFile(fullPath, "utf8"));
-        const remainingBytes = 50_000 - totalBytes;
-        const excerpt = content.slice(0, Math.min(20_000, remainingBytes));
-        if (excerpt) {
-          files.push({
-            path: path.relative(source.path, fullPath),
-            content: excerpt,
-          });
-          totalBytes += Buffer.byteLength(excerpt);
-        }
+  const tree = await run(
+    config.gitPath,
+    ["-c", "core.quotePath=false", "ls-tree", "-r", "--long", source.commit],
+    { cwd: source.path },
+  );
+  const candidates = tree.stdout
+    .split(/\r?\n/)
+    .flatMap((line) => {
+      // Regular files only: this skips symlinks and submodules.
+      const match = /^100\d{3} blob ([0-9a-f]+) +(\d+)\t(.+)$/.exec(line);
+      if (!match) return [];
+      const [, objectId, size, filePath] = match;
+      const directories = filePath.split("/");
+      const name = directories.pop();
+      const depth = directories.length;
+      const isExcluded = directories.some(
+        (directory) =>
+          directory.startsWith(".") || excludedDirectories.has(directory.toLowerCase()),
+      );
+      if (depth > 2 || isExcluded || !isContextFile(name, depth) || Number(size) > 20_000) {
+        return [];
       }
+      return [{ objectId, filePath, depth }];
+    })
+    .sort((a, b) => a.depth - b.depth);
+
+  for (const { objectId, filePath } of candidates) {
+    if (totalBytes >= 50_000 || files.length >= 30) break;
+    const blob = await run(config.gitPath, ["cat-file", "blob", objectId], {
+      cwd: source.path,
+    });
+    const excerpt = redactSensitiveText(blob.stdout).slice(0, 50_000 - totalBytes);
+    if (excerpt) {
+      files.push({ path: filePath, content: excerpt });
+      totalBytes += Buffer.byteLength(excerpt);
     }
   }
 
-  await visit(source.path, 0);
   return {
     name: source.githubUrl.split("/").at(-1),
     githubUrl: source.githubUrl,
@@ -415,14 +423,14 @@ async function collectRepositoryContext(source) {
   };
 }
 
-async function createRepositoryContext(sources) {
+async function createRepositoryContext(config, sources) {
   const contextDirectory = await fs.mkdtemp(
     path.join(configDirectory, "context-"),
   );
   const repositories = [];
   try {
     for (const source of sources) {
-      repositories.push(await collectRepositoryContext(source));
+      repositories.push(await collectRepositoryContext(config, source));
     }
     await fs.writeFile(
       path.join(contextDirectory, "sources.json"),
@@ -617,7 +625,7 @@ async function runSync() {
     throw new Error(`Portfolio checkout has uncommitted changes; refusing to sync: ${config.portfolioPath}`);
   }
   await ensureNoOpenSyncPullRequest(config);
-  const sourceRepositories = await updateSourceRepositories(config);
+  const sourceRepositories = await fetchSourceRepositories(config);
 
   const baseBranch = await getDefaultBranch(config);
   await run(config.gitPath, ["fetch", "origin", baseBranch], {
@@ -636,7 +644,7 @@ async function runSync() {
   });
 
   try {
-    const contextDirectory = await createRepositoryContext(sourceRepositories);
+    const contextDirectory = await createRepositoryContext(config, sourceRepositories);
     try {
       await runCopilot(config, contextDirectory);
     } finally {
